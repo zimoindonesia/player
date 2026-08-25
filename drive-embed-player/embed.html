@@ -4,96 +4,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Video Player</title>
-    <!-- Plyr CSS -->
-    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
     <style>
-        body, html {
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
             width: 100%;
             height: 100%;
             background-color: #000;
             overflow: hidden;
         }
-        .container {
+        #gdrive-frame {
             width: 100%;
             height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        /* Make plyr take full space of iframe */
-        .plyr {
-            width: 100%;
-            height: 100%;
+            border: none;
+            display: block;
         }
         .error-message {
             color: #fff;
             font-family: sans-serif;
             text-align: center;
-            padding: 20px;
+            padding: 40px 20px;
+        }
+        .error-message h2 {
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        .error-message p {
+            font-size: 14px;
+            color: #aaa;
         }
     </style>
 </head>
 <body>
-    <div class="container" id="player-container">
-        <!-- Player will be injected here -->
-    </div>
+    <div id="player-container" style="width:100%;height:100%;"></div>
 
-    <!-- Plyr JS -->
-    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        (function () {
             const urlParams = new URLSearchParams(window.location.search);
             const encodedId = urlParams.get('v');
             const container = document.getElementById('player-container');
 
             if (!encodedId) {
-                container.innerHTML = '<div class="error-message">Error: Video tidak ditemukan di URL.</div>';
+                container.innerHTML = '<div class="error-message"><h2>Video tidak ditemukan</h2><p>Parameter URL tidak valid.</p></div>';
                 return;
             }
 
             let videoId;
             try {
-                // Decode obfuscated ID
+                // Decode obfuscated ID (Base64 + Reverse String)
                 videoId = atob(encodedId).split('').reverse().join('');
             } catch (e) {
-                container.innerHTML = '<div class="error-message">Error: Format URL tidak valid.</div>';
+                container.innerHTML = '<div class="error-message"><h2>URL tidak valid</h2><p>Format parameter salah.</p></div>';
                 return;
             }
 
-            // Construct the direct download link for Google Drive
-            // Trik ini menggunakan endpoint /uc?export=download Google Drive
-            const videoSrc = `https://drive.google.com/uc?export=download&id=${videoId}`;
+            // Gunakan Google Drive official preview embed URL
+            // Ini adalah cara yang didukung resmi oleh Google Drive dan tidak terkena CORS
+            const embedUrl = `https://drive.google.com/file/d/${videoId}/preview`;
 
-            // Create video element
-            const videoElement = document.createElement('video');
-            videoElement.id = 'player';
-            videoElement.controls = true;
-            videoElement.crossOrigin = 'anonymous'; // Important for CORS
-            
-            const sourceElement = document.createElement('source');
-            sourceElement.src = videoSrc;
-            sourceElement.type = 'video/mp4'; 
-            
-            videoElement.appendChild(sourceElement);
-            container.appendChild(videoElement);
+            const iframe = document.createElement('iframe');
+            iframe.id = 'gdrive-frame';
+            iframe.src = embedUrl;
+            iframe.allow = 'autoplay; fullscreen';
+            iframe.allowFullscreen = true;
+            iframe.setAttribute('frameborder', '0');
+            iframe.setAttribute('scrolling', 'no');
 
-            // Initialize Plyr
-            const player = new Plyr('#player', {
-                controls: [
-                    'play-large', 'play', 'progress', 'current-time', 
-                    'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'
-                ],
-                settings: ['quality', 'speed']
-            });
-
-            // Handle errors (misalnya jika kena limit kuota Drive atau link tidak public)
-            videoElement.addEventListener('error', (e) => {
-                console.error('Error loading video:', e);
-                // Plyr doesn't always show the media error clearly if it's a 403 Forbidden due to quota limit.
-            });
-        });
+            container.appendChild(iframe);
+        })();
     </script>
 </body>
 </html>
