@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive Embed Player Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>G-Drive Embed Player</h1>
+        <p>Buat iframe embed player dari link Google Drive Anda (Pastikan file diset "Anyone with the link can view").</p>
+        
+        <div class="form-group">
+            <label for="drive-url">Link Google Drive:</label>
+            <input type="text" id="drive-url" placeholder="https://drive.google.com/file/d/VIDEO_ID/view?usp=sharing">
+            <button id="generate-btn">Generate Iframe</button>
+        </div>
+
+        <div class="result-group" id="result-group" style="display: none;">
+            <label for="iframe-code">Kode Iframe:</label>
+            <textarea id="iframe-code" rows="4" readonly></textarea>
+            <button id="copy-btn">Copy Code</button>
+            
+            <div class="preview">
+                <h3>Preview:</h3>
+                <div id="preview-container"></div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
